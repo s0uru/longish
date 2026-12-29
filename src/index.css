@@ -1,0 +1,626 @@
+:root {
+  -webkit-tap-highlight-color: transparent;
+  --ink: #1d1a26;
+
+  color-scheme: dark;
+  color: #ffffff;
+  background: #1c1450;
+  font: 24px/1.15 'VT323', Consolas, monospace;
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+* {
+  min-width: 0;
+}
+
+body,
+h1,
+h2,
+p,
+ol {
+  margin: 0;
+}
+
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+button,
+input {
+  border: 0;
+  border-radius: 0;
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 4px solid #2f7df0;
+  outline-offset: 3px;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.app {
+  position: relative;
+  isolation: isolate;
+}
+
+/* The painted background lies behind the page */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+
+main {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 82px 24px 30px;
+}
+
+/* The cat lies on the edge of a panel, with its paws and tail in front of it */
+.cat {
+  --size: 0.66px;
+
+  position: absolute;
+  z-index: 25;
+  right: 84px;
+  bottom: calc(100% - 68 * var(--size));
+  width: calc(306 * var(--size));
+  height: calc(180 * var(--size));
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/* The falling pages must not make the page longer */
+.round {
+  overflow: clip;
+}
+
+/* All colors come from the hue of the theme */
+.calendar,
+.page.torn,
+.results li {
+  --main: oklch(0.55 0.19 var(--hue));
+  --next: oklch(0.6 0.19 calc(var(--hue) + 42));
+  --deep: oklch(0.33 0.11 var(--hue));
+  --pale: oklch(0.945 0.03 var(--hue));
+  --soft: oklch(0.88 0.06 var(--hue));
+}
+
+/* The tear-off calendar takes most of the screen. Everything in it grows with it. */
+.calendar {
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 860px);
+  height: min(100dvh - 124px, 780px);
+  min-height: 460px;
+  color: var(--ink);
+  filter: drop-shadow(0 22px 30px #0a0420a0);
+}
+
+.calendar header {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex: 0 0 38%;
+  flex-direction: column;
+  gap: 1.8cqh;
+  padding: 2.8cqh max(20px, 4cqw) 2cqh;
+  border-radius: 36px 36px 0 0;
+  background: linear-gradient(125deg, var(--main), var(--next));
+  color: #ffffff;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  font-size: max(24px, 4.2cqh);
+  line-height: 0.8;
+}
+
+.top b {
+  font-weight: 400;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.marks {
+  display: flex;
+  gap: 6px;
+}
+
+.marks i {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  height: max(22px, 4.4cqh);
+  border-radius: 20px;
+  background: #ffffff38;
+  font-size: max(18px, 3.6cqh);
+  font-style: normal;
+  line-height: 1;
+}
+
+.marks .now {
+  background: #ffffff;
+  color: var(--deep);
+}
+
+.calendar h1 {
+  margin: auto 0;
+  font-size: min(8.6cqh, 9cqw);
+  font-weight: 400;
+  line-height: 0.9;
+  text-wrap: balance;
+}
+
+.pad {
+  position: relative;
+  flex: 1;
+  border-radius: 0 0 36px 36px;
+  background: #ffffff;
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: 1.4cqh max(16px, 4cqw);
+  border-radius: 0 0 36px 36px;
+  background: #ffffff;
+  text-align: center;
+}
+
+.page.torn {
+  z-index: 15;
+  /* A little darker than the page below it */
+  background: var(--pale);
+  pointer-events: none;
+  animation: tear 700ms cubic-bezier(0.45, 0, 0.9, 0.6) forwards;
+}
+
+/* One corner comes off first, then the page falls down */
+@keyframes tear {
+  0% {
+    transform-origin: 0 0;
+    clip-path: polygon(0 0, 4% 1%, 8% 0, 12% 1%, 16% 0, 100% 0, 100% 100%, 0 100%);
+  }
+  25% {
+    transform-origin: 0 0;
+    transform: rotate(7deg);
+  }
+  100% {
+    transform-origin: 0 0;
+    transform: translate(-150px, 105vh) rotate(38deg);
+  }
+}
+
+.number,
+.unit {
+  color: var(--deep);
+}
+
+.number {
+  height: 25cqh;
+  font-size: min(35cqh, 52cqw);
+  line-height: 25cqh;
+}
+
+.number.short {
+  font-size: min(27cqh, 35cqw);
+}
+
+.number.tiny {
+  font-size: min(20cqh, 19cqw);
+}
+
+.unit {
+  margin-top: -1cqh;
+  font-size: min(10cqh, 16cqw);
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+
+.rest {
+  font-size: min(6cqh, 9cqw);
+  line-height: 0.9;
+}
+
+.answer .number {
+  height: 20cqh;
+  font-size: min(29cqh, 52cqw);
+  line-height: 20cqh;
+}
+
+.answer .number.short {
+  font-size: min(24cqh, 35cqw);
+}
+
+.answer .number.tiny {
+  font-size: min(18cqh, 19cqw);
+}
+
+.answer .number,
+.answer .unit,
+.answer .rest {
+  color: var(--main);
+}
+
+.page .small {
+  font-size: min(4.4cqh, 6.6cqw);
+  line-height: 1;
+}
+
+.stamp {
+  display: inline-block;
+  margin-right: 0.3em;
+  padding: 0.05em 0.4em 0.12em;
+  border-radius: 1em;
+  background: #ffd21f;
+  color: var(--ink);
+  font-size: 1.35em;
+  font-weight: 400;
+  line-height: 1;
+  rotate: -4deg;
+}
+
+.page .stamp {
+  animation: stamp 180ms ease-in 150ms backwards;
+}
+
+.page.torn .stamp {
+  animation: none;
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    scale: 2;
+  }
+}
+
+input.number {
+  width: min(100%, 62cqh);
+  height: 15cqh;
+  padding: 0;
+  border-radius: 28px;
+  background: var(--pale);
+  font-size: min(19cqh, 32cqw);
+  line-height: 15cqh;
+  text-align: center;
+}
+
+input.number.short {
+  font-size: min(17cqh, 25cqw);
+}
+
+input.number.tiny {
+  font-size: min(14cqh, 18cqw);
+}
+
+input:focus-visible {
+  outline: 4px solid var(--main);
+  outline-offset: 0;
+}
+
+input::placeholder {
+  color: oklch(0.78 0.08 var(--hue));
+  opacity: 1;
+}
+
+fieldset {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+fieldset button {
+  height: 8cqh;
+  padding: 0;
+  border-radius: 5cqh;
+  background: var(--pale);
+  font-size: min(4.6cqh, 7.4cqw);
+  line-height: 1;
+}
+
+fieldset button:hover {
+  background: var(--soft);
+}
+
+fieldset button[aria-pressed='true'] {
+  background: var(--main);
+  color: #ffffff;
+}
+
+.go {
+  display: grid;
+  flex: none;
+  place-items: center;
+  height: 10cqh;
+  padding: 0 5cqh;
+  border-radius: 6cqh;
+  background: var(--deep);
+  color: #ffffff;
+  font-size: min(6cqh, 9.5cqw);
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.go:hover:enabled {
+  background: var(--main);
+}
+
+.go:active:enabled {
+  translate: 0 3px;
+}
+
+.go:disabled {
+  background: #d9d6e0;
+  cursor: default;
+}
+
+/* The place for a hint stays free, so that nothing jumps */
+form .small {
+  min-height: 1em;
+}
+
+.start .top {
+  display: none;
+}
+
+.start .calendar header {
+  flex-basis: 27%;
+}
+
+.start .calendar h1 {
+  font-size: min(27cqh, 32cqw);
+  line-height: 0.7;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.start .page > p:not(.small) {
+  font-size: min(5.4cqh, 7.6cqw);
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.results {
+  align-content: center;
+  gap: 20px;
+  width: min(100%, 1320px);
+  margin: 0 auto;
+}
+
+/* The last page of the day falls in front of the results */
+.calendar.last {
+  position: fixed;
+  z-index: 30;
+  top: 82px;
+  left: 50%;
+  width: min(100vw - 48px, 860px);
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.last header,
+.last .pad {
+  background: none;
+}
+
+.results > header {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  width: 100%;
+  padding: 20px 28px 22px;
+  border-radius: 34px;
+  background: linear-gradient(125deg, oklch(0.55 0.19 275), oklch(0.6 0.2 320) 50%, oklch(0.62 0.2 355));
+  box-shadow: 0 16px 28px #0a042090;
+}
+
+.score {
+  font-size: 104px;
+  font-weight: 400;
+  line-height: 0.72;
+}
+
+.score small {
+  font-size: 40px;
+}
+
+.results .go {
+  height: 54px;
+  margin-left: auto;
+  padding: 0 28px;
+  border-radius: 27px;
+  background: #ffffff;
+  color: #3a1c6a;
+  font-size: 32px;
+}
+
+.results .go:hover:enabled {
+  background: #ffe9a0;
+}
+
+.results ol {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+  width: 100%;
+}
+
+.results li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-height: 246px;
+  padding: 0 14px 10px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: 0 14px 24px #0a042080;
+  color: var(--ink);
+  font-size: 23px;
+  line-height: 0.95;
+}
+
+.results h2 {
+  display: grid;
+  align-items: center;
+  min-height: 98px;
+  margin: 0 -14px;
+  padding: 10px 14px;
+  background: linear-gradient(125deg, var(--main), var(--next));
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 0.92;
+}
+
+.results strong {
+  margin-top: auto;
+  padding-top: 8px;
+  color: var(--main);
+  font-size: 38px;
+  font-weight: 400;
+  line-height: 0.82;
+}
+
+.more {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 38px;
+  padding-right: 74px;
+}
+
+.results li .stamp {
+  position: absolute;
+  right: 12px;
+  bottom: 11px;
+  margin: 0;
+  font-size: 31px;
+}
+
+.results a {
+  color: var(--main);
+}
+
+.plain {
+  margin-left: 14px;
+  padding: 2px 12px 4px;
+  border-radius: 14px;
+  background: #ffffff38;
+}
+
+@media (max-width: 899px) {
+  main {
+    padding: 60px 14px 10px;
+  }
+
+  .cat {
+    --size: 0.46px;
+
+    right: 48px;
+  }
+
+  /* What moves behind it stays visible below */
+  .round,
+  .start {
+    align-items: start;
+  }
+
+  .calendar {
+    height: min(86dvh - 66px, 780px);
+  }
+
+  .calendar.last {
+    top: 60px;
+    width: calc(100vw - 28px);
+  }
+
+  fieldset {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  fieldset button {
+    height: 7cqh;
+  }
+
+  .number {
+    height: 21cqh;
+    line-height: 21cqh;
+  }
+
+  input.number {
+    height: 13cqh;
+    line-height: 13cqh;
+  }
+
+  .results > header {
+    padding: 18px 20px;
+  }
+
+  .results ol {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .answer .number {
+    height: 17cqh;
+    line-height: 17cqh;
+  }
+
+  .results strong {
+    font-size: 31px;
+  }
+
+  .results li .stamp {
+    right: 8px;
+    font-size: 22px;
+  }
+
+  .results .go {
+    margin-left: 0;
+  }
+}
+
+/* The tail must not hang over the button */
+@media (min-width: 900px) {
+  .results .cat {
+    right: 320px;
+  }
+}
