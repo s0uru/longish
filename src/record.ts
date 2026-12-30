@@ -1,4 +1,6 @@
-import { ROUNDS } from './daily'
+import { questionsOn, ROUNDS } from './daily'
+import { QUESTIONS } from './questions'
+import type { Question } from './questions'
 
 export type Stats = { played: number; best: number; streak: number; lastDay: number }
 
@@ -7,13 +9,21 @@ const STATS = 'longish:stats'
 
 export const isDone = (guesses: number[]) => guesses.length === ROUNDS
 
-export function loadGuesses(day: number): number[] {
-  const saved = load<{ day: number; guesses: number[] }>(GAME)
-  return saved?.day === day ? saved.guesses : []
+export type Game = { questions: Question[]; guesses: number[] }
+
+/** A game that has begun keeps its questions, even when an update of the page changes the list. */
+export function loadGame(day: number): Game {
+  const fresh = { questions: questionsOn(day), guesses: [] }
+  const saved = load<{ day: number; guesses: number[]; ids?: string[] }>(GAME)
+  if (saved?.day !== day) return fresh
+  // Games #1 and #2 were saved without the questions
+  if (!saved.ids) return day <= 2 ? { ...fresh, guesses: saved.guesses } : fresh
+  const questions = saved.ids.flatMap((id) => QUESTIONS.find((question) => question.id === id) ?? [])
+  return new Set(questions).size === ROUNDS ? { questions, guesses: saved.guesses } : fresh
 }
 
-export function saveGuesses(day: number, guesses: number[]) {
-  save(GAME, { day, guesses })
+export function saveGame(day: number, { questions, guesses }: Game) {
+  save(GAME, { day, guesses, ids: questions.map(({ id }) => id) })
 }
 
 /** The streak is over when a whole day was skipped. */

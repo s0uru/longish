@@ -4,7 +4,7 @@ import { PEOPLE } from './list-3.ts'
 
 export type Question = {
   id: string
-  /** What the question is about. A day has no more than two questions of one kind. */
+  /** What the question is about. A day has only one question of each kind. */
   kind: string
   text: string
   /** The answer, in seconds. */

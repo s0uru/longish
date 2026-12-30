@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Backdrop } from './Backdrop'
 import { Calendar } from './Calendar'
-import { questionsOn, ROUNDS, today } from './daily'
-import { countGame, isDone, loadGuesses, loadStats, saveGuesses } from './record'
+import { ROUNDS, today } from './daily'
+import { countGame, isDone, loadGame, loadStats, saveGame } from './record'
 import { Results } from './Results'
 import { Round } from './Round'
 import type { Finished } from './Round'
@@ -13,34 +13,34 @@ type View = 'start' | 'results' | number
 
 export default function App() {
   const [day, setDay] = useState(today)
-  const [guesses, setGuesses] = useState(() => loadGuesses(day))
+  const [game, setGame] = useState(() => loadGame(day))
+  const { questions, guesses } = game
   const [stats, setStats] = useState(() => loadStats(day))
   const [view, setView] = useState<View>(isDone(guesses) ? 'results' : 'start')
   /** The page that falls down in front of the next screen. */
   const [before, setBefore] = useState<Finished | null>(null)
-  const questions = questionsOn(day)
   const points = guesses.map((guess, index) => pointsFor(guess, questions[index].time))
 
   function start() {
     // The page may have been open since yesterday
     const next = today()
-    const saved = loadGuesses(next)
+    const saved = loadGame(next)
     setDay(next)
-    setGuesses(saved)
+    setGame(saved)
     setStats(loadStats(next))
     setBefore(null)
-    setView(isDone(saved) ? 'results' : saved.length)
+    setView(isDone(saved.guesses) ? 'results' : saved.guesses.length)
   }
 
   function answer(guess: number) {
     const next = [...guesses, guess]
-    setGuesses(next)
-    saveGuesses(day, next)
+    setGame({ questions, guesses: next })
+    saveGame(day, { questions, guesses: next })
     if (isDone(next)) setStats(countGame(day, next.reduce((sum, time, index) => sum + pointsFor(time, questions[index].time), 0)))
   }
 
   function replay() {
-    saveGuesses(day, [])
+    saveGame(day, { questions, guesses: [] })
     start()
   }
 

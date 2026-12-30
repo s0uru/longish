@@ -19,7 +19,7 @@ Type a number, pick the unit from seconds to years, and lock it in. The pages ar
 | :---: | :---: |
 | ![The question about the elephant, and a guess of 20 months](docs/guess.jpg) | ![It is 22 months, and the guess was 9% too short](docs/answer.jpg) |
 
-- There are 10 new questions every day, the same for everyone
+- There are 10 new questions every day, the same for everyone, and never two of the same kind
 - The closer your guess, the more points you get, up to 100 for each question
 - At the end, every answer has a link to its page on Wikipedia
 - Your result can be shared as colored signs, without giving away the answers
@@ -79,6 +79,7 @@ Made with React, TypeScript and Vite, without any game or graphics library.
 | `src/Calendar.tsx` | The calendar |
 | `src/App.tsx`, `src/Round.tsx`, `src/Results.tsx` | The screens |
 | `scripts/check.ts` | Compares the answers with Wikipedia |
+| `scripts/days.ts` | Makes sure that no day asks the same thing twice |
 
 </details>
 

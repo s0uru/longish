@@ -5,10 +5,6 @@ export const ROUNDS = 10
 const DAY = 864e5
 /** The day of game number 1. */
 const FIRST_DAY = Date.UTC(2026, 11, 29) / DAY
-/** A day has no more questions of one kind than this. */
-const SAME_KIND = 2
-/** How far a question may move between two rounds through the list, as a part of the list. */
-const MIX = 0.3
 
 /** The number of today's game. It changes at midnight on the clock of the player. */
 export function today(): number {
@@ -21,35 +17,71 @@ export function untilTomorrow(): number {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime() - now.getTime()
 }
 
-/** So many days use up the whole list. */
-const CYCLE = Math.floor(QUESTIONS.length / ROUNDS)
-const cycles = new Map<number, Question[][]>()
+/** The first games, from before the rules below. They stay as they were played. */
+const FIRST_GAMES = [
+  [
+    'reign Benedict XVI the pope',
+    'light from the Sun to Jupiter',
+    'life Alexander the Great',
+    'trip did Nellie Bly need to go around the world in 1889',
+    'song Smells Like Teen Spirit',
+    'event the Qin dynasty, the first of the Chinese Empire',
+    'mission the flight of John Glenn around the Earth',
+    'nature did the longest known lightning flash last, in 2020',
+    'film Bambi',
+    'sport did the longest rally of the first Dakar last, from Paris to Dakar',
+  ],
+  [
+    'life Elvis Presley',
+    'mission the flight of the Rutan Voyager around the world without a stop',
+    'law a year on the calendar of Islam',
+    'event World War II',
+    'life Marie Curie',
+    'song Billie Jean',
+    'event the marriage of Charles and Diana',
+    'pregnant a sperm whale',
+    'show Breaking Bad',
+    'pregnant a killer whale',
+  ],
+].map((ids) => ids.map((id) => QUESTIONS.find((question) => question.id === id)!))
+
+/** The names and years in a question and its pages. */
+const namesIn = ({ id, kind, articles }: Question) =>
+  new Set([id.slice(kind.length), ...articles].join(' ').match(/\p{Lu}[\p{L}\d]{2,}|\d{4}/gu))
+const names = new Map(QUESTIONS.map((question) => [question, namesIn(question)]))
+
+/** Two questions that ask the same thing, or are about the same thing, never come on one day. */
+export function areAlike(a: Question, b: Question): boolean {
+  return a.kind === b.kind || a.articles.some((page) => b.articles.includes(page)) || [...names.get(a)!].some((name) => names.get(b)!.has(name))
+}
+
+const games = [...FIRST_GAMES]
+/** The next questions. The ones that were asked go to the end. */
+let line: Question[] | undefined
 
 /** The same questions for everyone on that day. They come back only after most of the others. */
 export function questionsOn(day: number): Question[] {
-  const cycle = Math.floor((day - 1) / CYCLE)
-  if (!cycles.has(cycle)) cycles.set(cycle, makeCycle(cycle))
-  return cycles.get(cycle)![(day - 1) % CYCLE]
+  line ??= [...makeLine().filter((question) => !FIRST_GAMES.flat().includes(question)), ...FIRST_GAMES.flat()]
+  while (games.length < day) {
+    const game: Question[] = []
+    for (const question of line) {
+      if (game.length < ROUNDS && !game.some((other) => areAlike(question, other))) game.push(question)
+    }
+    line = [...line.filter((question) => !game.includes(question)), ...game]
+    games.push(shuffle(game, seeded(games.length + 2)))
+  }
+  return games[day - 1]
 }
 
-function makeCycle(cycle: number): Question[][] {
-  // Every kind is spread evenly over the whole list. The places are the same each time, except for a little mixing.
+/** Every kind is spread evenly over the whole line. */
+function makeLine(): Question[] {
+  const random = seeded(1)
   const kinds = [...new Set(QUESTIONS.map(({ kind }) => kind))].map((kind) => QUESTIONS.filter((question) => question.kind === kind))
-  const [base, random] = [seeded(1), seeded(cycle + 2)]
-  const line = kinds.flatMap((questions) => {
-    const start = base()
-    return shuffle(questions, base).map((question, index) => ({ question, at: (index + start) / questions.length + random() * MIX }))
+  const places = kinds.flatMap((questions) => {
+    const start = random()
+    return shuffle(questions, random).map((question, index) => ({ question, at: (index + start) / questions.length }))
   })
-  line.sort((a, b) => a.at - b.at)
-  const left = line.map(({ question }) => question)
-  return Array.from({ length: CYCLE }, () => {
-    const day: Question[] = []
-    while (day.length < ROUNDS) {
-      const next = left.findIndex(({ kind }) => day.filter((other) => other.kind === kind).length < SAME_KIND)
-      day.push(...left.splice(Math.max(0, next), 1))
-    }
-    return shuffle(day, random)
-  })
+  return places.sort((a, b) => a.at - b.at).map(({ question }) => question)
 }
 
 function shuffle<T>(items: readonly T[], random: () => number): T[] {
